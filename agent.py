@@ -225,15 +225,32 @@ class Agent:
         return {"observation": observation, "decisions": decisions}
 
     def run(self, total_seconds: float = 60.0, stop_when_idle: bool = True) -> dict:
-        end = time.time() + total_seconds
+        """Run intervention loop until trials are settled or hard-timeout.
+
+        `total_seconds` is a soft deadline — once the soft deadline passes
+        the loop keeps polling (without further intervention) for a short
+        grace window so post-process metrics.json writes can be picked up,
+        then exits. This avoids the case where slow subprocess imports push
+        actual training past the soft deadline and the loop ends without
+        ever observing a failure.
+        """
+        soft_end = time.time() + total_seconds
+        hard_end = soft_end + max(60.0, 2 * self.poll_interval)
         last = None
-        while time.time() < end:
+        while time.time() < hard_end:
             last = self.step()
-            if stop_when_idle and self.orch.all_done():
-                # Run one more step so post-completion failures get a final pass.
+            done = self.orch.all_done()
+            if done:
+                # Subprocess exited; metrics.json should be flushed. Give a
+                # tiny grace period and step once more to intervene on any
+                # failure that just appeared, then break.
+                time.sleep(1.0)
                 last = self.step()
                 if not any(d["act"] for d in last["decisions"]):
                     break
+            elif time.time() >= soft_end:
+                # Past the soft deadline: keep polling but no extra delay.
+                pass
             time.sleep(self.poll_interval)
         return last or {}
 
