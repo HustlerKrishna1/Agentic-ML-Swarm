@@ -1,0 +1,17 @@
+{
+  "trial_id": "trial_base",
+  "seed": 42,
+  "epochs": 10,
+  "batch_size": 64,
+  "learning_rate": 0.01,
+  "dropout": 0.2,
+  "hidden_dim": 128,
+  "num_layers": 2,
+  "weight_decay": 0.0001,
+  "gradient_clip": 0.0,
+  "max_model_size_mb": 10,
+  "subset_size": 4000,
+  "val_subset_size": 1000,
+  "fail_mode": "none",
+  "fail_at_epoch": -1
+}

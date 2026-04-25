@@ -1,0 +1,21 @@
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.venv/
+.pytest_cache/
+
+# generated data — kept out of git
+agentic_ml_swarm.db
+agentic_ml_swarm.db-wal
+agentic_ml_swarm.db-shm
+mlruns/
+experiments/
+configs/patches/
+logs/*.log
+logs/*.stdout.log
+
+# but keep the report + a placeholder
+!reports/.gitkeep
+!logs/.gitkeep
+!configs/patches/.gitkeep
